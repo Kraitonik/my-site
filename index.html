@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для моей вселенной ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at center,#1a091b,#050209); min-height:100vh; overflow:hidden; font-family:'Montserrat',sans-serif; color:white; }
+        
+        /* Звездный фон */
+        .stars { position:fixed; width:100%; height:100%; top:0; left:0; pointer-events:none; z-index: 1; }
+        .star { position:absolute; width:2px; height:2px; background:white; border-radius:50%; animation:twinkle 4s infinite; }
+        @keyframes twinkle { 0%,100%{opacity:.15} 50%{opacity:1} }
+
+        /* Объемное вращение сердец */
+        .heart-falling { position: absolute; pointer-events: none; animation: fall linear infinite; z-index: 1; text-shadow: 0 0 10px rgba(255, 79, 155, 0.8); }
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate3d(1, 1, 1, 0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate3d(1, 1, 1, 360deg); opacity: 0; }
+        }
+
+        /* Экраны и анимация переключения */
+        .screen { width:100%; height:100vh; display:flex; justify-content:center; align-items:center; flex-direction:column; text-align:center; padding:24px; position: absolute; top:0; left:0; transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1); z-index: 2; }
+        #cluster-screen, #final-screen { display: none; opacity: 0; transform: translateY(30px) scale(0.98); }
+
+        /* Матовое стекло (Glassmorphism) */
+        .glass { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 45px 35px; border-radius: 32px; width: 100%; max-width: 400px; box-shadow: 0 25px 50px rgba(255, 105, 180, 0.08); transition: all 0.5s ease; }
+        .title { font-size: 4.2rem; font-family:'Great Vibes',cursive; color:#ffd1e6; margin-bottom: 15px; text-shadow:0 0 30px rgba(255,120,180,0.5); }
+        .subtitle { font-size:1.05rem; opacity:.75; margin-bottom:35px; line-height: 1.7; font-weight: 300; letter-spacing: 0.5px; }
+        
+        /* Инпуты и кнопки */
+        input { width:100%; padding:18px; border: 1px solid rgba(255,255,255,0.15); border-radius:20px; outline:none; font-size:1.1rem; margin-top: 15px; text-align: center; background: rgba(255, 255, 255, 0.05); color: white; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        input:focus { border-color: #ff4f9b; background: rgba(255, 255, 255, 0.1); box-shadow: 0 0 20px rgba(255, 79, 155, 0.25); }
+        
+        button { margin-top:25px; width:100%; padding:18px; border:none; border-radius:20px; cursor:pointer; font-size:1rem; background: linear-gradient(45deg,#ff3f8b,#ff75b5); color:white; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-weight: 600; letter-spacing: 0.8px; box-shadow: 0 8px 20px rgba(255, 63, 139, 0.2); }
+        button:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(255, 63, 139, 0.45); }
+        .error { margin-top:18px; color:#ff7597; opacity:0; transition:.3s; font-weight: 600; font-size: 0.95rem; }
+
+        /* Центральный хаб */
+        .hub-container { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; max-width: 450px; position: relative; }
+        
+        /* Симметричное сердце */
+        .center-heart { width: 100px; height: 100px; background: linear-gradient(45deg, #ff1f70, #ff5999); position: relative; transform: rotate(-45deg); animation: HeartBeat 1.4s infinite cubic-bezier(0.215, 0.610, 0.355, 1); box-shadow: 0 0 45px rgba(255, 31, 112, 0.55); margin: 60px 0; }
+        .center-heart::before, .center-heart::after { content: ""; width: 100px; height: 100px; background: inherit; border-radius: 50%; position: absolute; }
+        .center-heart::before { top: -50px; left: 0; }
+        .center-heart::after { top: 0; left: 50px; }
+        @keyframes HeartBeat { 0% { transform: rotate(-45deg) scale(0.95); } 20% { transform: rotate(-45deg) scale(1.1); } 40% { transform: rotate(-45deg) scale(1.02); } 60% { transform: rotate(-45deg) scale(1.12); } 100% { transform: rotate(-45deg) scale(0.95); } }
+
+        /* Облачка */
+        .cloud-group { display: flex; flex-direction: column; gap: 22px; width: 100%; }
+        .cloud { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 24px; padding: 24px; cursor: pointer; font-weight: 600; font-size: 1.1rem; text-align: center; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15); opacity: 0; transform: translateY(45px); transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cloud.reveal { opacity: 1; transform: translateY(0); }
+        .cloud:hover { transform: translateY(-5px) scale(1.02); background: rgba(255, 255, 255, 0.1); border-color: #ff75b5; box-shadow: 0 15px 30px rgba(255, 117, 181, 0.25); }
+
+        /* Модальные окна */
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(6, 3, 10, 0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); justify-content:center; align-items:center; z-index:100; padding: 20px; opacity: 0; transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        .modal-content { background: linear-gradient(135deg, #221226, #120a18); border: 1px solid rgba(255, 117, 181, 0.25); padding: 45px 30px; border-radius: 36px; width: 100%; max-width: 440px; text-align: center; position: relative; box-shadow: 0 30px 60px rgba(0,0,0,0.6); transform: scale(0.92); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .close-btn { position: absolute; top: 15px; right: 24px; font-size: 2rem; cursor: pointer; opacity: 0.4; transition: 0.2s; color: white; }
+        .close-btn:hover { opacity: 1; color: #ff75b5; }
+        
+        .accent-text { color: #ffd1e6; font-weight: 400; margin: 20px 0; font-size: 1.2rem; min-height: 80px; display: flex; align-items: center; justify-content: center; line-height: 1.7; transition: all 0.4s ease; opacity: 1; }
+
+        /* Контейнер для свитка */
+        .paper-container { position: relative; width: 100%; height: 280px; margin: 20px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .paper-half { width: 100%; height: 140px; background: #fffaf0; color: #333; display: flex; justify-content: center; transition: all 0.9s cubic-bezier(0.76, 0, 0.24, 1); position: absolute; left: 0; z-index: 3; box-shadow: 0 5px 15px rgba(0,0,0,0.3); cursor: pointer; }
+        .paper-top { top: 0; border-radius: 20px 20px 0 0; border-bottom: 2px dashed #bbb; align-items: flex-end; padding-bottom: 10px; font-size: 4rem; }
+        .paper-bottom { bottom: 0; border-radius: 0 0 20px 20px; border-top: 2px dashed #bbb; align-items: flex-start; padding-top: 10px; font-size: 4rem; }
+        
+        .paper-container.torn .paper-top { transform: translateY(-160px) rotate(-5deg); opacity: 0; pointer-events: none; }
+        .paper-container.torn .paper-bottom { transform: translateY(160px) rotate(5deg); opacity: 0; pointer-events: none; }
+        
+        /* ОБНОВЛЕНО: Четкое разделение заголовка сверху и текста предсказания строго вниз */
+        .secret-message { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%;
+            padding: 10px; 
+            color: #ffd1e6; 
+            z-index: 2; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-start;
+        }
+
+        /* Заголовок зафиксирован сверху */
+        .msg-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s, opacity 0.7s ease 0.3s;
+        }
+
+        /* Текст опускается строго сверху вниз без сдвигов по бокам */
+        .msg-body {
+            margin-top: 20px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(-30px);
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s, opacity 0.8s ease 0.5s;
+        }
+
+        /* Активация анимации сверху вниз при разрыве свитка */
+        .paper-container.torn .msg-title { opacity: 1; transform: translateY(0); }
+        .paper-container.torn .msg-body { opacity: 1; transform: translateY(0); }
+
+        /* Сияющая кнопка перехода */
+        #next-level-btn { display: none; opacity: 0; transform: translateY(25px); transition: all 0.9s cubic-bezier(0.25, 1, 0.5, 1); background: linear-gradient(45deg, #a537fd, #ff529a); animation: glowBtn 2.5s infinite; }
+        @keyframes glowBtn { 0%, 100% { box-shadow: 0 0 15px rgba(165, 55, 253, 0.5); } 50% { box-shadow: 0 0 35px rgba(255, 82, 154, 0.85); transform: scale(1.02) translateY(-4px); } }
+
+        /* Финальная страница */
+        .final-glass { max-width: 650px; padding: 55px 45px; text-align: center; background: rgba(30, 12, 34, 0.4); border: 1px solid rgba(255, 117, 181, 0.22); border-radius: 40px; box-shadow: 0 0 70px rgba(255, 63, 139, 0.18); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="stars"></div>
+
+    <!-- ЭКРАН 1: ВХОД -->
+    <section class="screen" id="login-screen">
+        <h1 class="title">Наша история ❤️</h1>
+        <p class="subtitle">Иногда одна правильная дата способна изменить абсолютно всё...<br>Помнишь день, когда началась наша история?</p>
+        <div class="glass">
+            <div style="font-size:1.1rem; font-weight: 300; letter-spacing: 0.5px;">Введи дату нашего начала</div>
+            <input type="text" id="dateInput" placeholder="ДД.ММ.ГГГГ" maxlength="10">
+            <button onclick="validateDate()">Открыть нашу вселенную ✨</button>
+            <div class="error" id="error-msg">Попробуй вспомнить тот самый день, любимая 🥺</div>
+        </div>
+    </section>
+
+    <!-- ЭКРАН 2: ИНТЕРАКТИВНЫЙ ХАБ -->
+    <section class="screen" id="cluster-screen">
+        <div class="hub-container">
+            <h2 id="hub-title" style="font-family: 'Great Vibes'; font-size: 3rem; color: #ffd1e6; margin-bottom: 5px; transition: 0.6s;">Исследуй наши облачка...</h2>
+            <div class="center-heart"></div>
+            <div class="cloud-group">
+                <div class="cloud" id="c1" onclick="openLoveModal()">❤️ За что я тебя люблю</div>
+                <div class="cloud" id="c2" onclick="openQuestModal()">💌 Наши вопросы</div>
+                <div class="cloud" id="c3" onclick="openTimeModal()">🔮 Печенье с предсказанием</div>
+            </div>
+            <button id="next-level-btn" onclick="goToFinalScreen()">Перейти на новый уровень нашей истории... ✨</button>
+        </div>
+    </section>
+
+    <!-- ЭКРАН 3: ФИНАЛЬНОЕ ПИСЬМО -->
+    <section class="screen" id="final-screen">
+        <div class="final-glass">
+            <h1 class="title" style="font-size: 4.8rem; margin-bottom: 25px; color: #ffd1e6;">С  полугодием нас! 💖</h1>
+            <p style="font-size: 1.15rem; line-height: 1.9; font-weight: 300; color: #fff3f8; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">
+                Эти 6 месяцев пролетели как одно мгновение,но при этом они стали самыми наполненными,теплыми и счастливыми в моей жизни.Рядом с тобой я понял,что такое настоящая забота,искренний смех и абсолютное душевное спокойствие. <br><br>
+                Спасибо тебе за каждый твой взгляд, за каждую улыбку и за то тепло, которое ты даришь мне каждый день.Это только начало нашей большой и красивой истории.Я невероятно сильно люблю тебя, моя девочка! 💕
+            </p>
+        </div>
+    </section>
+
+    <!-- МОДАЛКА 1: ПРИЧИНЫ -->
+    <div id="loveModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('loveModal')">&times;</span>
+            <h3 style="font-size: 1.4rem; color: #ff75b5; letter-spacing: 0.5px;">Я люблю тебя за...</h3>
+            <div class="accent-text" id="reasonText">Нажми на кнопочку ниже ✨</div>
+            <button onclick="getLoveReason()">Узнать причину 💖</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 2: ИНТЕРАКТИВНЫЕ ВОПРОСЫ -->
+    <div id="questModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('questModal')">&times;</span>
+            <h3 style="font-size: 1.3rem; color: #ff75b5;" id="questTitle">Шаг №1</h3>
+            <div class="accent-text" id="questText">Какое твоё самое любимое и тёплое воспоминание со мной за эти 6 месяцев?</div>
+            <input type="text" id="questAnswer" placeholder="Твои мысли здесь..." style="background: rgba(0,0,0,0.25); color: white; margin-bottom: 5px;">
+            <button onclick="processQuest()" id="questBtn">Ответить и продолжить ✨</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 3: РАЗРЫВ СВИТКА (ИСПРАВЛЕННЫЙ ВЫЕЗД СВЕРХУ ВНИЗ) -->
+    <div id="timeModal" class="modal">
+        <div class="modal-content" style="max-width: 440px; min-height: 480px; display: flex; flex-direction: column; justify-content: center;">
+            <span class="close-btn" onclick="closeModal('timeModal')">&times;</span>
+            <h3 style="font-size: 1.4rem; color: #ff75b5; margin-bottom: 5px;">🔮 Записка судьбы</h3>
+            <p style="font-size: 0.9rem; opacity: 0.7;">Нажми на свиток, чтобы узнать будущее</p>
+            
+            <div class="paper-container" id="paperBlock" onclick="tearPaperEffect()">
+                <div class="paper-half paper-top">📜</div>
+                <div class="paper-half paper-bottom">📜</div>
+                <div class="secret-message" id="secretMsg">
+                    <div class="msg-title">✨ Наши следующие полгода:</div>
+                    <div class="msg-body">
+                        Звёзды обещают нам самый тёплый, счастливый и весёлый период!Наша связь станет ещё ближе, мы исполним одну общую мечту, а количество объятий превысит все нормы.Наша история только начинается... 🔮
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SECRET_DATE = "06.01.2026"; 
+        const clearedStatus = { c1: false, c2: false, c3: false };
+
+        const initialReasons = [
+            "За твой невероятно уютный смех, который мгновенно спасает меня даже в самые серые дни! 💞😉",
+            "За то, как нежно и крепко ты держишь меня за руку, заставляя весь мир раствориться вокруг нас... ✨",
+            "За твою искреннюю веру в меня, даже когда у меня самого опускаются руки. 🤗❤️",
+            "За твои сонные, невероятно милые утренние сообщения, с которых всегда начинается моё счастье. ☀️🥰",
+            "За твою уникальность — ты невероятная, настоящая и безумно красивая как внутри, так и снаружи! 👑💎",
+            "За то, что рядом с тобой мне не нужно притворяться — я могу быть по-настоящему самим собой. 🧸❤️",
+            "За то, как очаровательно ты морщишь носик, когда искренне радуешься чему-то или шутишь! 🦔💕"
+        ];
+        let poolReasons = [...initialReasons];
+
+        const questionsList = [
+            { q: "Какое твоё самое любимое и тёплое воспоминание со мной за эти 6 месяцев?", t: "Шаг №1" },
+            { q: "Какая песня, место или вещь теперь всегда прочно ассоциируется у тебя со мной?", t: "Шаг №2" },
+            { q: "Куда бы ты хотела сбежать со мной на целые выходные, оставив все дела?", t: "Шаг №3" }
+        ];
+        let currentStep = 0;
+
+        function validateDate() {
+            const rawInput = document.getElementById("dateInput").value.trim();
+            const errorMsg = document.getElementById("error-msg");
+            
+            if (rawInput === SECRET_DATE) {
+                const s1 = document.getElementById("login-screen");
+                const s2 = document.getElementById("cluster-screen");
+                
+                s1.style.opacity = "0";
+                s1.style.transform = "translateY(-20px) scale(0.95)";
+                setTimeout(() => {
+                    s1.style.display = "none";
+                    s2.style.display = "flex";
+                    setTimeout(() => {
+                        s2.style.opacity = "1";
+                        s2.style.transform = "translateY(0) scale(1)";
+                        startHeartsFalling();
+                        cascadeClouds();
+                    }, 50);
+                }, 1000);
+            } else {
+                errorMsg.style.opacity = "1";
+            }
+        }
+
+        document.getElementById("dateInput").addEventListener("input", function (e) {
+            let v = e.target.value.replace(/\D/g, '');
+            if (v.length > 2) v = v.substring(0, 2) + '.' + v.substring(2);
+            if (v.length > 5) v = v.substring(0, 5) + '.' + v.substring(5, 9);
+            e.target.value = v;
+        });
+
+        function cascadeClouds() {
+            const list = ['c1', 'c2', 'c3'];
+            list.forEach((id, idx) => {
+                setTimeout(() => {
+                    document.getElementById(id).classList.add('reveal');
+                }, idx * 250);
+            });
+        }
+
+        function openLoveModal() { clearedStatus.c1 = true; openM("loveModal"); }
+        function openQuestModal() { clearedStatus.c2 = true; openM("questModal"); }
+        function openTimeModal() { clearedStatus.c3 = true; openM("timeModal"); }
+
+        function openM(id) {
+            const m = document.getElementById(id);
+            m.style.display = "flex";
+            setTimeout(() => { m.style.opacity = "1"; m.querySelector('.modal-content').style.transform = "scale(1)"; }, 50);
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.querySelector('.modal-content').style.transform = "scale(0.92)";
+            m.style.opacity = "0";
+            setTimeout(() => { 
+                m.style.display = "none"; 
+                checkHubCompletion(); 
+            }, 500);
+        }
+
+        function checkHubCompletion() {
+            if (clearedStatus.c1 && clearedStatus.c2 && clearedStatus.c3) {
+                document.getElementById("hub-title").innerText = "Все секреты открыты... 💫";
+                const btn = document.getElementById("next-level-btn");
+                btn.style.display = "block";
+                setTimeout(() => {
+                    btn.style.opacity = "1";
+                    btn.style.transform = "translateY(0)";
+                }, 100);
+            }
+        }
+
+        function getLoveReason() {
+            const txt = document.getElementById("reasonText");
+            if (poolReasons.length === 0) { poolReasons = [...initialReasons]; }
+            
+            const idx = Math.floor(Math.random() * poolReasons.length);
+            const chosen = poolReasons.splice(idx, 1)[0];
+            
+            txt.style.opacity = "0";
+            txt.style.transform = "scale(0.98)";
+            setTimeout(() => {
+                txt.innerText = chosen;
+                txt.style.opacity = "1";
+                txt.style.transform = "scale(1)";
+            }, 350);
+        }
+
+        function processQuest() {
+            const ans = document.getElementById("questAnswer");
+            if (!ans.value.trim() && currentStep < questionsList.length) {
+                alert("Пожалуйста, поделись мыслями, солнце! Мне это безумно важно прочесть... 🥺");
+                return;
+            }
+
+            currentStep++;
+            ans.value = "";
+
+            if (currentStep < questionsList.length) {
+                document.getElementById("questTitle").innerText = questionsList[currentStep].t;
+                document.getElementById("questText").innerText = questionsList[currentStep].q;
+            } else if (currentStep === questionsList.length) {
+                document.getElementById("questTitle").innerText = "Спасибо за твои ответы, любимая ❤️";
+                document.getElementById("questText").innerText = "Каждое твоё слово делает меня по-настоящему счастливым... Спасибо за твои мысли,солнце! 💞";
+                ans.style.display = "none";
+                document.getElementById("questBtn").innerText = "Вернуться обратно";
+            } else {
+                closeModal("questModal");
+            }
+        }
+
+        function tearPaperEffect() {
+            const block = document.getElementById("paperBlock");
+            if(!block.classList.contains('torn')) {
+                block.classList.add('torn');
+            }
+        }
+
+        function goToFinalScreen() {
+            const s2 = document.getElementById("cluster-screen");
+            const s3 = document.getElementById("final-screen");
+            
+            s2.style.opacity = "0";
+            s2.style.transform = "translateY(-30px) scale(0.95)";
+            setTimeout(() => {
+                s2.style.display = "none";
+                s3.style.display = "flex";
+                setTimeout(() => {
+                    s3.style.opacity = "1";
+                    s3.style.transform = "translateY(0) scale(1)";
+                }, 50);
+            }, 1000);
+        }
+
+        // Звезды
+        const starsContainer = document.getElementById("stars");
+        for(let i=0; i<130; i++){
+            const star = document.createElement("div");
+            star.classList.add("star");
+            star.style.left = Math.random()*100+"%";
+            star.style.top = Math.random()*100+"%";
+            star.style.animationDelay = Math.random()*4+"s";
+            starsContainer.appendChild(star);
+        }
+
+        // Крутящиеся 3D-сердца
+        function startHeartsFalling() {
+            setInterval(() => {
+                const heart = document.createElement("div");
+                heart.classList.add("heart-falling");
+                heart.innerText = "❤️";
+                heart.style.left = Math.random() * 100 + "vw";
+                heart.style.animationDuration = (Math.random() * 3 + 5) + "s"; 
+                heart.style.fontSize = (Math.random() * 12 + 12) + "px";
+                document.body.appendChild(heart);
+                
+                setTimeout(() => heart.remove(), 8000);
+            }, 450);
+        }
+    </script>
+</body>
+</html>
